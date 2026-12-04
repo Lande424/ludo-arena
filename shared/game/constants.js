@@ -24,3 +24,32 @@ export const SEATS_BY_PLAYER_COUNT = {
 };
 
 export const AVATARS = ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐲', '🦉', '🐧', '🐳', '🦋'];
+
+// ---------------------------------------------------------------------------
+// Engine constants
+// ---------------------------------------------------------------------------
+
+/** Clockwise board order. Turn order always follows this order. */
+export const COLOR_ORDER = ['red', 'green', 'yellow', 'blue'];
+
+export const DICE_FACES = 6;
+
+/**
+ * Token "progress" model (relative to the token's own colour):
+ *   -1       in the yard (not yet in play)
+ *   0..50    on the shared 52-cell track (51 cells travelled; the cell just
+ *            before the colour's own start square is skipped)
+ *   51..55   in the colour's private home column (5 cells)
+ *   56       finished (centre of the board)
+ */
+export const YARD = -1;
+export const TRACK_LENGTH = 52;
+export const LAST_TRACK_PROGRESS = 50;
+export const FIRST_HOME_PROGRESS = 51;
+export const FINISH_PROGRESS = 56;
+
+/** Index on the 52-cell track where each colour enters the board. */
+export const START_INDEX = { red: 0, green: 13, yellow: 26, blue: 39 };
+
+/** The star-marked safe cell sits this many cells after each start square. */
+export const STAR_OFFSET_FROM_START = 8;
