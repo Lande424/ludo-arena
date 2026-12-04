@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "description": "Ludo Arena - local and online multiplayer Ludo",
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "dev:client": "npm run dev -w client",
     "dev:server": "npm run dev -w server",
     "build": "npm run build -w client",
-    "test": "npm test --workspaces --if-present"
+    "test": "node --test \"shared/**/*.test.js\""
   },
   "devDependencies": {
     "concurrently": "^9.0.1"
