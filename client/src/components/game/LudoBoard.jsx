@@ -335,11 +335,9 @@ export default function LudoBoard({
         {/* Tokens */}
         {renderTokens.map((t) => {
           const c = COLOR_STYLES[t.player.color];
-          const isCapture = Boolean(t.moveInfo?.captures?.length);
           const isFinish = Boolean(t.moveInfo?.finishes);
           const desc = `${COLORS[t.player.color].label} piece ${t.tokenIndex + 1}`
             + (t.progress === YARD ? ' in yard' : t.progress === FINISH_PROGRESS ? ' finished' : '')
-            + (isCapture ? ', captures opponent' : '')
             + (isFinish ? ', reaches home' : '');
 
           const handleActivate = () => {
@@ -349,7 +347,7 @@ export default function LudoBoard({
           return (
             <g
               key={`${t.player.id}-${t.tokenIndex}`}
-              className={`token ${t.isMovable ? 'is-movable' : ''} ${isCapture ? 'is-capture' : ''}`}
+              className={`token ${t.isMovable ? 'is-movable' : ''}`}
               style={{
                 transform: `translate(${t.x}px, ${t.y}px) scale(${t.scale})`,
               }}
@@ -373,7 +371,7 @@ export default function LudoBoard({
                   <circle
                     r="0.5"
                     fill="none"
-                    stroke={isCapture ? '#ff6a00' : 'rgba(255, 212, 59, 0.92)'}
+                    stroke="rgba(255, 212, 59, 0.92)"
                     strokeWidth="0.08"
                     className="token__halo"
                   />
@@ -390,9 +388,6 @@ export default function LudoBoard({
                 {/* Center stud */}
                 <circle cx="0" cy="-0.02" r="0.11" fill="#ffffff" fillOpacity="0.9" />
               </g>
-              {isCapture && (
-                <circle cx="0.28" cy="-0.28" r="0.14" fill="#ff5500" stroke="#fff" strokeWidth="0.04" />
-              )}
             </g>
           );
         })}
