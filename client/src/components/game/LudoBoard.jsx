@@ -356,7 +356,11 @@ export default function LudoBoard({
               role={t.isMovable ? 'button' : undefined}
               tabIndex={t.isMovable ? 0 : undefined}
               aria-label={t.isMovable ? `Move ${desc}` : desc}
-              onClick={handleActivate}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                if (e.detail > 0) e.currentTarget.blur();
+                handleActivate();
+              }}
               onKeyDown={(e) => {
                 if (t.isMovable && (e.key === 'Enter' || e.key === ' ')) {
                   e.preventDefault();
@@ -366,8 +370,14 @@ export default function LudoBoard({
             >
               {t.isMovable && (
                 <>
-                  <circle r="0.54" fill="none" stroke={isCapture ? '#ff6a00' : '#fff8cc'} strokeWidth="0.09" className="token__halo" />
-                  <circle r="0.46" fill="transparent" />
+                  <circle
+                    r="0.5"
+                    fill="none"
+                    stroke={isCapture ? '#ff6a00' : 'rgba(255, 212, 59, 0.92)'}
+                    strokeWidth="0.08"
+                    className="token__halo"
+                  />
+                  <circle r="0.48" fill="rgba(0, 0, 0, 0)" stroke="none" pointerEvents="all" />
                 </>
               )}
               <g filter="url(#tokenShadow)">
