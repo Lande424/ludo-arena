@@ -7,9 +7,19 @@ const defaultNames = Array.from({ length: MAX_PLAYERS }, (_, i) => `Player ${i +
 export const useSetupStore = create((set, get) => ({
   playerCount: 4,
   names: defaultNames,
+  autoMoveSingle: true,
+  soundEnabled: true,
+  rules: {
+    stackProtection: false,
+    exactRollToFinish: true,
+    endOnFirstWinner: true,
+  },
   setPlayerCount: (n) => set({ playerCount: Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, n)) }),
   setName: (index, name) =>
     set((s) => ({ names: s.names.map((n, i) => (i === index ? name.slice(0, 16) : n)) })),
+  setAutoMoveSingle: (v) => set({ autoMoveSingle: Boolean(v) }),
+  setSoundEnabled: (v) => set({ soundEnabled: Boolean(v) }),
+  setRule: (key, value) => set((s) => ({ rules: { ...s.rules, [key]: value } })),
   /** Seats in play with their colour, derived from the player count. */
   getLocalPlayers: () => {
     const { playerCount, names } = get();
