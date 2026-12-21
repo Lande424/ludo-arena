@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams, Navigate } from 'react-router-dom';
 import Button from '../components/common/Button.jsx';
 import AvatarPicker from '../components/common/AvatarPicker.jsx';
-import StatusPill from '../components/common/StatusPill.jsx';
-import useServerStatus from '../hooks/useServerStatus.js';
 import { usePlayerStore } from '../store/usePlayerStore.js';
 import { useSetupStore } from '../store/useSetupStore.js';
 import { COLORS, MAX_PLAYERS, MIN_PLAYERS, SEATS_BY_PLAYER_COUNT } from '@shared/game/constants.js';
@@ -11,7 +9,7 @@ import { generateRoomCode, isValidRoomCode, normalizeRoomCode } from '@shared/ga
 
 function LocalSetup() {
   const navigate = useNavigate();
-  const { playerCount, names, setPlayerCount, setName } = useSetupStore();
+  const { playerCount, names, rules, setPlayerCount, setName, setRule } = useSetupStore();
   const seats = SEATS_BY_PLAYER_COUNT[playerCount];
 
   return (
@@ -38,6 +36,33 @@ function LocalSetup() {
           </label>
         ))}
       </div>
+      <div className="rule-toggles">
+        <span className="field__label">Rules</span>
+        <label className="rule-toggle">
+          <span>Safe twin stacks (2 of same color block capture)</span>
+          <input
+            type="checkbox"
+            checked={rules.stackProtection}
+            onChange={(e) => setRule('stackProtection', e.target.checked)}
+          />
+        </label>
+        <label className="rule-toggle">
+          <span>Exact roll required to finish</span>
+          <input
+            type="checkbox"
+            checked={rules.exactRollToFinish}
+            onChange={(e) => setRule('exactRollToFinish', e.target.checked)}
+          />
+        </label>
+        <label className="rule-toggle">
+          <span>End match on 1st winner</span>
+          <input
+            type="checkbox"
+            checked={rules.endOnFirstWinner}
+            onChange={(e) => setRule('endOnFirstWinner', e.target.checked)}
+          />
+        </label>
+      </div>
       <Button size="lg" block onClick={() => navigate('/game/local')}>Start local game</Button>
     </div>
   );
@@ -47,10 +72,10 @@ function OnlineSetup() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const action = params.get('action') === 'join' ? 'join' : 'create';
+  const prefillCode = normalizeRoomCode(params.get('code') || '');
   const { name, avatar, setName, setAvatar } = usePlayerStore();
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(prefillCode);
   const [error, setError] = useState('');
-  const status = useServerStatus();
 
   const submit = () => {
     if (!name.trim()) return setError('Enter a username to continue.');
@@ -63,7 +88,10 @@ function OnlineSetup() {
 
   return (
     <div className="stack">
-      <StatusPill status={status} />
+      <span className="pill pill--online">
+        <i className="pill__dot" />
+        Peer-to-peer room sync · LAN &amp; Internet ready
+      </span>
       <div className="row" role="tablist" aria-label="Online action">
         {['create', 'join'].map((a) => (
           <button
@@ -86,7 +114,7 @@ function OnlineSetup() {
         <label className="field">
           <span className="field__label">Room code</span>
           <input className="input input--code" value={code} maxLength={5} placeholder="•••••"
-            onChange={(e) => { setError(''); setCode(e.target.value); }} />
+            onChange={(e) => { setError(''); setCode(e.target.value.toUpperCase()); }} />
         </label>
       )}
       {error && <p className="field__error" role="alert">{error}</p>}
@@ -100,9 +128,11 @@ export default function Setup() {
   if (mode !== 'local' && mode !== 'online') return <Navigate to="/" replace />;
   return (
     <section className="setup card">
-      <h1>{mode === 'local' ? 'Local game' : 'Online game'}</h1>
+      <h1>{mode === 'local' ? 'Local game' : 'Online room'}</h1>
       <p className="setup__sub">
-        {mode === 'local' ? 'Pass the device around — choose players and names.' : 'Pick a name and avatar, then create or join a room.'}
+        {mode === 'local'
+          ? 'Pass the device around — choose players and names.'
+          : 'Pick a name and avatar, then create or join a room to play on LAN or Internet.'}
       </p>
       {mode === 'local' ? <LocalSetup /> : <OnlineSetup />}
     </section>
